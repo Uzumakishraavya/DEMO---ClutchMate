@@ -1461,6 +1461,10 @@ if (urlToken) {
 
 const token = localStorage.getItem("clutchmate_token");
 const isDemo = token === "demo_token";
+const API_BASE_URL =
+  window.localStorage.getItem('clutchmate_api_base_url') ||
+  window.CLUTCHMATE_API_BASE_URL ||
+  '';
 
 if (!token) {
   console.warn("clutchmate_token missing in localStorage — redirecting to login");
@@ -1642,7 +1646,29 @@ function saveDemoStudyMaterials(materials) {
 }
 
 function getDemoProfile() {
-  return getDemoStorage('demo_profile', demoProfileData);
+  const storedDemoProfile = getDemoStorage('demo_profile', demoProfileData);
+  const onboardingProfile = getDemoStorage('clutchmate_profile', null);
+  if (!onboardingProfile) {
+    return storedDemoProfile;
+  }
+
+  return {
+    ...storedDemoProfile,
+    name: onboardingProfile.name || storedDemoProfile.name,
+    username: onboardingProfile.username || storedDemoProfile.username,
+    grade_class: onboardingProfile.gradeClass || storedDemoProfile.grade_class,
+    subjects: Array.isArray(onboardingProfile.subjects) ? onboardingProfile.subjects : storedDemoProfile.subjects,
+    goals: {
+      ...storedDemoProfile.goals,
+      examDate: onboardingProfile.examDate || storedDemoProfile.goals?.examDate,
+      targetGrade: onboardingProfile.goal || storedDemoProfile.goals?.targetGrade,
+      dailyStudyHours: onboardingProfile.studyTime || storedDemoProfile.goals?.dailyStudyHours
+    },
+    current_grades: {
+      ...storedDemoProfile.current_grades,
+      ...(onboardingProfile.grades || {})
+    }
+  };
 }
 
 function saveDemoProfile(profile) {

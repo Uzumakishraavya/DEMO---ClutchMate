@@ -493,6 +493,19 @@ function generatePlan() {
   });
 
   localStorage.setItem("clutchmate_profile", JSON.stringify(formData));
+  localStorage.setItem("demo_profile", JSON.stringify({
+    name: formData.name,
+    username: formData.username,
+    email: '',
+    grade_class: formData.gradeClass,
+    subjects: formData.subjects,
+    goals: {
+      targetGrade: formData.goal,
+      examDate: formData.examDate,
+      dailyStudyHours: formData.studyTime
+    },
+    current_grades: formData.grades
+  }));
 
   const token = localStorage.getItem("clutchmate_token");
   if (!token) {
@@ -511,4 +524,3 @@ function generatePlan() {
 
 </body>
 </html>
-
